@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerenciador de Desenhos Animados | Integração Java Spring Boot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Navigation & Status Bar -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="logo-area">
+        <div class="logo-icon">🎬</div>
+        <div>
+          <h1>ToonManager <span>API</span></h1>
+          <p class="subtitle">Integração Frontend com Spring Boot & PostgreSQL</p>
+        </div>
+      </div>
+      <div class="header-status">
+        <div class="status-badge" id="backendStatusBadge">
+          <span class="status-dot pulsing" id="statusDot"></span>
+          <span id="statusText">Conectando à API...</span>
+        </div>
+        <div class="stats-counter" id="statsCounter">
+          <span class="count" id="totalCount">0</span> desenhos
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+    
+    <!-- Hero / Info Banner -->
+    <section class="banner-card">
+      <div class="banner-content">
+        <h2>Painel de Controle e Demonstração HTTP</h2>
+        <p>Interface gerada por IA para consumo dos endpoints RESTful do backend Java. Suporta os verbos <code>POST</code>, <code>GET</code>, <code>PUT</code> e <code>DELETE</code> com monitoramento de tráfego em tempo real.</p>
+      </div>
+      <div class="banner-badges">
+        <span class="method-badge post">POST</span>
+        <span class="method-badge get">GET</span>
+        <span class="method-badge put">PUT</span>
+        <span class="method-badge delete">DELETE</span>
+      </div>
+    </section>
+
+    <!-- Two-column Workspace -->
+    <div class="workspace-grid">
+
+      <!-- Left Column: Forms (Cadastrar & Buscar/Deletar) -->
+      <div class="forms-column">
+
+        <!-- Card: Cadastrar Desenho (POST) -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="badge-method post">POST</span>
+              <h3>Cadastrar Novo Desenho</h3>
+            </div>
+            <span class="endpoint-hint">/desenho</span>
+          </div>
+          <div class="card-body">
+            <form id="formCadastro">
+              <div class="form-group">
+                <label for="cadNome">Nome do Desenho *</label>
+                <input type="text" id="cadNome" placeholder="Ex: Rick and Morty" required autocomplete="off">
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="cadAno">Ano de Lançamento *</label>
+                  <input type="number" id="cadAno" placeholder="Ex: 2013" min="1900" max="2099" required>
+                </div>
+                <div class="form-group">
+                  <label for="cadProtagonista">Protagonista *</label>
+                  <input type="text" id="cadProtagonista" placeholder="Ex: Rick Sanchez" required autocomplete="off">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="cadCriador">Criador(es) *</label>
+                <input type="text" id="cadCriador" placeholder="Ex: Justin Roiland & Dan Harmon" required autocomplete="off">
+              </div>
+
+              <button type="submit" class="btn btn-primary" id="btnCadastrar">
+                <span class="btn-icon">➕</span> Cadastrar Desenho (POST)
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Card: Buscar Desenho por Nome (GET) -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="badge-method get">GET</span>
+              <h3>Consultar por Nome</h3>
+            </div>
+            <span class="endpoint-hint">/desenho?nome=...</span>
+          </div>
+          <div class="card-body">
+            <form id="formBuscar" class="search-form">
+              <div class="search-input-wrapper">
+                <input type="text" id="buscaNome" placeholder="Digite o nome exato do desenho..." required autocomplete="off">
+                <button type="submit" class="btn btn-secondary" id="btnBuscar">
+                  <span class="btn-icon">🔍</span> Buscar
+                </button>
+              </div>
+            </form>
+
+            <!-- Container de Resultado da Busca Individual -->
+            <div id="resultadoBusca" class="search-result-box hidden">
+              <div class="result-header">
+                <h4 id="resNome">Nome do Desenho</h4>
+                <span class="badge-id" id="resId">ID #--</span>
+              </div>
+              <div class="result-details">
+                <div class="detail-item">
+                  <span class="detail-label">Ano:</span>
+                  <span class="detail-val" id="resAno">--</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Protagonista:</span>
+                  <span class="detail-val" id="resProtagonista">--</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Criador:</span>
+                  <span class="detail-val" id="resCriador">--</span>
+                </div>
+              </div>
+              <div class="result-actions">
+                <button class="btn btn-warning-sm" id="btnEditarResultado">✏️ Atualizar (PUT)</button>
+                <button class="btn btn-danger-sm" id="btnDeletarResultado">🗑️ Excluir (DELETE)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card: Excluir por Nome (DELETE) -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="badge-method delete">DELETE</span>
+              <h3>Excluir por Nome</h3>
+            </div>
+            <span class="endpoint-hint">/desenho?nome=...</span>
+          </div>
+          <div class="card-body">
+            <form id="formDeletar">
+              <div class="search-input-wrapper">
+                <input type="text" id="deleteNome" placeholder="Nome do desenho para exclusão..." required autocomplete="off">
+                <button type="submit" class="btn btn-danger" id="btnDeletar">
+                  <span class="btn-icon">🗑️</span> Deletar
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Catalog / All Items Table -->
+      <div class="catalog-column">
+        <div class="card full-height">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="badge-method get">GET</span>
+              <h3>Catálogo de Desenhos Cadastrados</h3>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-refresh" id="btnRecarregar" title="Recarregar catálogo">
+                <span class="refresh-icon">🔄</span> Atualizar
+              </button>
+            </div>
+          </div>
+
+          <div class="card-body catalog-body">
+            <div class="table-container">
+              <table class="data-table" id="tabelaDesenhos">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>Ano</th>
+                    <th>Protagonista</th>
+                    <th>Criador</th>
+                    <th class="text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelaBody">
+                  <!-- Linhas preenchidas via JavaScript -->
+                  <tr>
+                    <td colspan="6" class="table-empty">Carregando catálogo...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Live HTTP Monitor Console (Showcase for the Professor!) -->
+    <section class="console-section">
+      <div class="card console-card">
+        <div class="card-header console-header">
+          <div class="console-title">
+            <span class="terminal-dots">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </span>
+            <h4>Console de Requisições HTTP (Live DevTools)</h4>
+          </div>
+          <div class="console-actions">
+            <span class="console-hint">Monitora a comunicação Frontend ⇆ Backend em tempo real</span>
+            <button class="btn-clean" id="btnLimparConsole">Limpar</button>
+          </div>
+        </div>
+        <div class="console-body" id="consoleBody">
+          <div class="console-line welcome">
+            <span class="timestamp">[00:00:00]</span>
+            <span class="sys-msg">Sistema de monitoramento iniciado. Faça uma operação para visualizar a requisição HTTP.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal de Edição (PUT /desenho?id=...) -->
+  <div class="modal-overlay hidden" id="modalEdicao">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="card-title-group">
+          <span class="badge-method put">PUT</span>
+          <h3>Atualizar Desenho</h3>
+        </div>
+        <button class="modal-close" id="btnFecharModal">&times;</button>
+      </div>
+      <form id="formAtualizar">
+        <div class="modal-body">
+          <p class="modal-subtitle">Atualizando dados do registro <strong id="modalIdLabel">#ID</strong> via <code>PUT /desenho?id=...</code></p>
+          <input type="hidden" id="editId">
+
+          <div class="form-group">
+            <label for="editNome">Nome do Desenho</label>
+            <input type="text" id="editNome" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="editAno">Ano de Lançamento</label>
+              <input type="number" id="editAno" min="1900" max="2099" required>
+            </div>
+            <div class="form-group">
+              <label for="editProtagonista">Protagonista</label>
+              <input type="text" id="editProtagonista" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="editCriador">Criador(es)</label>
+            <input type="text" id="editCriador" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="btnCancelarEdicao">Cancelar</button>
+          <button type="submit" class="btn btn-warning" id="btnSalvarEdicao">
+            <span>💾</span> Salvar Alterações (PUT)
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,10 +1,10 @@
 package com.desenho.cadastro_desenho.business;
 
-
 import com.desenho.cadastro_desenho.infrastrucure.entitys.Desenho;
 import com.desenho.cadastro_desenho.infrastrucure.repository.DesenhoRepository;
-import org.springframework.data.jpa.domain.AbstractAuditable_;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class DesenhoService {
@@ -13,8 +13,13 @@ public class DesenhoService {
     public DesenhoService(DesenhoRepository repository){
         this.repository = repository;
     }
+
     public void salvarDesenho(Desenho desenho){
         repository.saveAndFlush(desenho);
+    }
+
+    public List<Desenho> listarTodos(){
+        return repository.findAll();
     }
 
     public Desenho buscarDesenhoPorNome(String nome){
@@ -25,10 +30,10 @@ public class DesenhoService {
 
     public void deletarDesenhoPorNome(String nome){
         repository.deleteByNome(nome);
-    };
+    }
 
     public void atualizarDesenhoPorId(Integer id, Desenho desenho){
-        Desenho desenhoEntity = repository.findById(id).orElseThrow(() -> new RuntimeException("Usuario não encontrado"));
+        Desenho desenhoEntity = repository.findById(id).orElseThrow(() -> new RuntimeException("Desenho não encontrado"));
 
         Desenho desenhoAtualizado = Desenho.builder()
                 .nome(desenho.getNome() != null ? desenho.getNome() : desenhoEntity.getNome())
